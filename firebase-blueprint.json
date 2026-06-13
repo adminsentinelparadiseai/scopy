@@ -1,0 +1,111 @@
+{
+  "entities": {
+    "booking": {
+      "title": "Booking",
+      "description": "A scheduled consultation or discovery call booking",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier of the booking"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the attendee"
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the attendee"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["auditing", "student-discovery", "consultation"],
+          "description": "Type of call being scheduled"
+        },
+        "dateTime": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO date-time string of the booking start"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional notes from the attendee"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "cancelled"],
+          "description": "Status of the scheduled booking"
+        },
+        "googleCalendarEventId": {
+          "type": "string",
+          "description": "Identifier of the associated Google Calendar event"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the booking was created"
+        }
+      },
+      "required": ["id", "name", "email", "type", "dateTime", "status", "createdAt"]
+    },
+    "setting": {
+      "title": "Settings",
+      "description": "Global configuration settings for Scopy",
+      "type": "object",
+      "properties": {
+        "adminEmail": {
+          "type": "string",
+          "description": "Email address of the site admin"
+        },
+        "workingHours": {
+          "type": "object",
+          "description": "Standard working days and hours"
+        },
+        "durations": {
+          "type": "object",
+          "description": "Durations of each type of call in minutes"
+        },
+        "chatbotInstruction": {
+          "type": "string",
+          "description": "Instruction prompt for the conversational chatbot"
+        }
+      },
+      "required": ["adminEmail", "workingHours", "durations", "chatbotInstruction"]
+    },
+    "chatSession": {
+      "title": "ChatSession",
+      "description": "Saved conversational history for bookings",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique session identifier"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the chat was started"
+        },
+        "messages": {
+          "type": "array",
+          "description": "List of messages in the discussion"
+        }
+      },
+      "required": ["id", "createdAt", "messages"]
+    }
+  },
+  "firestore": {
+    "bookings/{bookingId}": {
+      "schema": "booking",
+      "description": "Public and private system booking records"
+    },
+    "settings/{settingId}": {
+      "schema": "setting",
+      "description": "System and calendar integration configurations"
+    },
+    "chats/{chatId}": {
+      "schema": "chatSession",
+      "description": "Saved chat sessions for potential client scheduling interactions"
+    }
+  }
+}

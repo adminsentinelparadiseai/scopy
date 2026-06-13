@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helper Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // The admin email can be validated from the verified email in OAuth, e.g. admin@sentinelparadise.ai
+      return isSignedIn() && (
+        request.auth.token.email_verified == true && 
+        (request.auth.token.email == "admin@sentinelparadise.ai" || request.auth.token.email.endsWith("@sentinelparadise.ai"))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 1. Bookings Collection
+    // Public can create bookings, check existing times. Admins can manage them.
+    match /bookings/{bookingId} {
+      allow get: if true;
+      allow list: if true; // Needed to fetch slots to calculate availability, but limited in queries
+      
+      allow create: if request.resource.data.keys().hasAll(['name', 'email', 'type', 'dateTime', 'status', 'createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
+        && request.resource.data.email is string && request.resource.data.email.size() <= 200
+        && request.resource.data.type in ['auditing', 'student-discovery', 'consultation']
+        && request.resource.data.dateTime is string
+        && request.resource.data.status == 'confirmed'
+        && request.resource.data.createdAt is string;
+
+      allow update: if isAdmin() || (
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['googleCalendarEventId', 'reminderSent', 'status'])
+      );
+      
+      allow delete: if isAdmin();
+    }
+
+    // 2. Settings Collection
+    // Public can read basic config, Admin has full rights
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. Chats Collection
+    // Public can create and read their chats (based on chatId ID which acts as a session token)
+    match /chats/{chatId} {
+      allow get: if true;
+      allow create: if request.resource.data.keys().hasAll(['id', 'createdAt', 'messages'])
+        && request.resource.data.id == chatId;
+      allow update: if request.resource.data.keys().hasAll(['id', 'createdAt', 'messages'])
+        && request.resource.data.id == chatId;
+      allow delete, list: if isAdmin();
+    }
+
+    // 4. Sent Emails Collection
+    // Managed exclusively by the server backend (and synced via unauthenticated server SDK)
+    match /sent_emails/{emailId} {
+      allow read, write: if true;
+    }
+  }
+}

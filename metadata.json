@@ -1,0 +1,6 @@
+{
+  "name": "Scopy",
+  "description": "An interactive booking assistant and calendar scheduler that syncs discovery and auditing consultation calls with your Google Calendar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
