@@ -5,53 +5,236 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Scopy | Schedule</title>
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+        * {
             margin: 0;
             padding: 0;
-            background-color: #f8fafc;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+            background-color: #030712;
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        body {
             display: flex;
             flex-direction: column;
-            align-items: center;
         }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+
+        /* Header */
         header {
-            padding: 2rem 1rem 1rem;
+            background-color: #0f172a;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 2rem 1rem;
             text-align: center;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
         }
-        .calendar-box {
-            width: 100%;
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            color: #D4AF37;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        p {
+            font-size: 1rem;
+            color: #cbd5e1;
+            margin-top: 1rem;
+        }
+
+        /* Main container */
+        main {
+            flex: 1;
             max-width: 900px;
-            padding: 1rem;
-            box-sizing: border-box;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Calendar options section */
+        .calendar-options {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .calendar-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #0c1e36 0%, #050c18 100%);
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 1rem;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            font-size: 0.95rem;
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.06);
+        }
+
+        .calendar-btn:hover {
+            border-color: rgba(212, 175, 55, 0.6);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .calendar-btn.active {
+            background: linear-gradient(135deg, #D4AF37 0%, #aa8d1f 100%);
+            color: #030712;
+            border-color: #D4AF37;
+        }
+
+        /* Calendar container */
+        .calendar-container {
+            background-color: #0b111e;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+            display: none;
+        }
+
+        .calendar-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .calendar-container iframe {
+            border-radius: 1rem;
+            display: block;
+            width: 100%;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background-color: #030712;
+            padding: 2rem 1rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .footer-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .footer-content a {
+            color: #D4AF37;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-content a:hover {
+            color: #ffd700;
         }
     </style>
 </head>
 <body>
 
     <header>
-        <h1>Scopy</h1>
-        <p>Select a time below to book a consultation.</p>
+        <h1>SCOPY</h1>
+        <p class="tagline">Security & Leisure</p>
+        <p>Select a consultation duration below to book your session.</p>
     </header>
 
-    <div class="calendar-box">
-        <iframe 
-            src="https://cal.com/desirae-moore-n1dby6/15min" 
-            width="100%" 
-            height="700px" 
-            frameborder="0" 
-            style="border:none; border-radius: 8px;">
-        </iframe>
-    </div>
+    <main>
+        <div class="calendar-options">
+            <button class="calendar-btn active" onclick="showCalendar('15min')">15 Minute Consultation</button>
+            <button class="calendar-btn" onclick="showCalendar('30min')">30 Minute Consultation</button>
+        </div>
 
-    <div class="calendar-box">
-        <iframe 
-            src="https://cal.com/desirae-moore-n1dby6/30min" 
-            width="100%" 
-            height="700px" 
-            frameborder="0" 
-            style="border:none; border-radius: 8px;">
-        </iframe>
-    </div>
+        <div id="calendar-15min" class="calendar-container active">
+            <iframe 
+                src="https://cal.com/desirae-moore-n1dby6/15min" 
+                width="100%" 
+                height="700px" 
+                frameborder="0" 
+                style="border:none; border-radius: 1rem;">
+            </iframe>
+        </div>
+
+        <div id="calendar-30min" class="calendar-container">
+            <iframe 
+                src="https://cal.com/desirae-moore-n1dby6/30min" 
+                width="100%" 
+                height="700px" 
+                frameborder="0" 
+                style="border:none; border-radius: 1rem;">
+            </iframe>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <p>&copy; 2026 Scopy | <span style="color: #D4AF37;">Sentinel Paradise Security & Leisure</span></p>
+            <p style="margin-top: 0.5rem;"><a href="https://sentinelparadise.ai" target="_blank">SentinelParadise.ai</a></p>
+        </div>
+    </footer>
+
+    <script>
+        function showCalendar(duration) {
+            // Hide all calendars
+            document.querySelectorAll('.calendar-container').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Remove active state from all buttons
+            document.querySelectorAll('.calendar-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected calendar
+            document.getElementById(`calendar-${duration}`).classList.add('active');
+            
+            // Activate clicked button
+            event.target.classList.add('active');
+        }
+    </script>
 
 </body>
 </html>
