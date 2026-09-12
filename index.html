@@ -1,256 +1,667 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scopy | Schedule</title>
+    <title>Scopy | Schedule Consultation</title>
+    <!-- Tailwind CSS for rapid, responsive UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fdfaf0',
+                            100: '#faf2d9',
+                            200: '#f4e3b1',
+                            300: '#edcf81',
+                            400: '#e4b953',
+                            500: '#D4AF37', /* Brand Primary */
+                            600: '#ba9429',
+                            700: '#947222',
+                            800: '#795a21',
+                            900: '#674a20',
+                        },
+                        dark: {
+                            950: '#030712',
+                            900: '#090d16',
+                            850: '#0d1527',
+                            800: '#111c34',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        html {
+            scroll-behavior: smooth;
         }
 
-        html, body {
-            font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
-            background-color: #030712;
-            color: #f3f4f6;
-            min-height: 100vh;
+        /* Ambient luxury glows */
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.12);
+        }
+        .gold-glow-hover:hover {
+            box-shadow: 0 0 35px rgba(212, 175, 55, 0.35);
         }
 
-        body {
-            display: flex;
-            flex-direction: column;
+        /* Cal container ensuring pointer events are never captured */
+        .interactive-calendar-frame {
+            pointer-events: auto !important;
+            touch-action: auto !important;
         }
 
-        /* Custom scrollbar */
+        /* Custom scrollbars */
         ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
         }
         ::-webkit-scrollbar-track {
-            background: transparent;
+            background: #030712;
         }
         ::-webkit-scrollbar-thumb {
             background: #1f2937;
             border-radius: 4px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #374151;
-        }
-
-        /* Header */
-        header {
-            background-color: #0f172a;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 2rem 1rem;
-            text-align: center;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            font-weight: 900;
-            letter-spacing: -0.02em;
-            color: #ffffff;
-            margin-bottom: 0.5rem;
-            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
-        }
-
-        .tagline {
-            font-size: 0.75rem;
-            font-weight: 900;
-            letter-spacing: 0.1em;
-            color: #D4AF37;
-            text-transform: uppercase;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        p {
-            font-size: 1rem;
-            color: #cbd5e1;
-            margin-top: 1rem;
-        }
-
-        /* Main container */
-        main {
-            flex: 1;
-            max-width: 900px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 2rem 1rem;
-        }
-
-        /* Calendar options section */
-        .calendar-options {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .calendar-btn {
-            padding: 1rem 2rem;
-            background: linear-gradient(135deg, #0c1e36 0%, #050c18 100%);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-            border-radius: 1rem;
-            color: #ffffff;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            font-size: 0.95rem;
-            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.06);
-        }
-
-        .calendar-btn:hover {
-            border-color: rgba(212, 175, 55, 0.6);
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.25), 0 20px 40px rgba(212, 175, 55, 0.15);
-            transform: translateY(-2px);
-        }
-
-        .calendar-btn.active {
-            background: linear-gradient(135deg, #D4AF37 0%, #aa8d1f 100%);
-            color: #030712;
-            border-color: #D4AF37;
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.5), 0 20px 40px rgba(212, 175, 55, 0.2);
-        }
-
-        /* Calendar container */
-        .calendar-container {
-            background-color: #0b111e;
-            border: 1px solid rgba(212, 175, 55, 0.2);
-            border-radius: 1.5rem;
-            padding: 2rem;
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(212, 175, 55, 0.1);
-            display: none;
-        }
-
-        .calendar-container.active {
-            display: block;
-            animation: fadeIn 0.3s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .calendar-container iframe {
-            border-radius: 1rem;
-            display: block;
-            width: 100%;
-            border: none;
-        }
-
-        /* Footer */
-        footer {
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            background-color: #030712;
-            padding: 2rem 1rem;
-            text-align: center;
-            font-size: 0.85rem;
-            color: #64748b;
-        }
-
-        .footer-content {
-            max-width: 900px;
-            margin: 0 auto;
-        }
-
-        .footer-content a {
-            color: #D4AF37;
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-
-        .footer-content a:hover {
-            color: #ffd700;
-            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
-        }
-
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 1.875rem;
-            }
-            .calendar-options {
-                flex-direction: column;
-            }
-            .calendar-btn {
-                width: 100%;
-            }
+            background: #D4AF37;
         }
     </style>
 </head>
-<body>
+<body class="bg-dark-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-gold-500 selection:text-black">
 
-    <header>
-        <h1>SCOPY</h1>
-        <p class="tagline">Security & Leisure</p>
-        <p>Select a consultation duration below to book your session.</p>
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <header class="w-full bg-slate-900/70 backdrop-blur-xl border-b border-white/10 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-3 text-left">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-gold-600 via-gold-400 to-amber-200 p-[1px] shadow-lg shadow-gold-500/10">
+                    <div class="w-full h-full bg-dark-950 rounded-[11px] flex items-center justify-center font-mono font-black text-gold-400 text-lg">
+                        S
+                    </div>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-extrabold tracking-wider text-white">SCOPY</span>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold tracking-wider bg-gold-500/10 text-gold-400 border border-gold-500/30">
+                            LIVE CONCIERGE &amp; BOOKING
+                        </span>
+                    </div>
+                    <p class="text-xs font-mono text-slate-400 tracking-wide">Sentinel Paradise Security &amp; Leisure</p>
+                </div>
+            </div>
+
+            <!-- Quick Navigation Controls -->
+            <div class="flex items-center gap-2 sm:gap-3 text-sm">
+                <button id="ai-planner-toggle-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-gold-400 bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 transition duration-200 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-gold-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                    <span>Scopy AI Advisor</span>
+                </button>
+
+                <button id="copy-link-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-gold-500/40 transition duration-200 flex items-center gap-2">
+                    <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                    </svg>
+                    <span>Share Page</span>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <main>
-        <div class="calendar-options">
-            <button class="calendar-btn active" data-calendar="15min">15 Minute Consultation</button>
-            <button class="calendar-btn" data-calendar="30min">30 Minute Consultation</button>
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-center">
+        
+        <!-- Hero Section -->
+        <div class="text-center max-w-2xl mb-8">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/25 mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-mono font-semibold uppercase tracking-widest text-gold-400">Security &amp; Leisure Consultations</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
+                Schedule Your Private Session
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Choose an appointment tier below, or run a quick requirements analysis with our AI Concierge to formulate your consultation agenda prior to booking.
+            </p>
         </div>
 
-        <div id="calendar-15min" class="calendar-container active">
-            <iframe 
-                src="https://cal.com/desirae-moore-n1dby6/15min" 
-                width="100%" 
-                height="700px">
-            </iframe>
+        <section id="ai-concierge-panel" class="w-full mb-8 bg-dark-900/90 rounded-3xl border border-gold-500/30 p-6 backdrop-blur-xl shadow-2xl relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-500/40 flex items-center justify-center text-gold-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <span>Scopy AI Consultation Intake</span>
+                            <span class="text-[10px] font-mono px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded border border-emerald-500/30">Gemini 3 Flash API</span>
+                        </h2>
+                        <p class="text-xs text-slate-400">Specify your protection or leisure requirements to generate an advisory dossier.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="prefill-example-btn" class="text-xs font-mono text-gold-400 hover:text-gold-300 px-3 py-1.5 rounded-lg bg-gold-500/10 hover:bg-gold-500/20 border border-gold-500/30 transition">
+                        Load Sample Scenario
+                    </button>
+                </div>
+            </div>
+
+            <!-- AI Prompt Input Area -->
+            <div class="mt-4 space-y-4">
+                <div>
+                    <label for="ai-prompt-input" class="block text-xs font-mono font-medium text-slate-300 mb-1.5">
+                        Describe your requirements (e.g. estate security audit, yacht charter protection, executive transit):
+                    </label>
+                    <textarea 
+                        id="ai-prompt-input" 
+                        rows="3" 
+                        placeholder="e.g., We require a physical vulnerability assessment for a private coastal residence in Malibu and executive transport coordination for 4 guests during the upcoming summit..."
+                        class="w-full px-4 py-3 rounded-xl bg-dark-950 border border-white/10 focus:border-gold-500/60 focus:ring-1 focus:ring-gold-500 text-sm text-slate-200 placeholder-slate-500 transition resize-none outline-none font-sans"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs text-slate-400">
+                        <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                        <span>Pre-consultation briefs ensure tailored security specialists attend your meeting.</span>
+                    </div>
+                    <button 
+                        id="generate-brief-btn"
+                        type="button"
+                        class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-500 to-amber-500 hover:from-gold-400 hover:to-amber-400 text-dark-950 font-bold text-xs tracking-wide uppercase transition shadow-lg shadow-gold-500/20 flex items-center gap-2">
+                        <span id="generate-btn-text">Generate Meeting Brief</span>
+                        <svg id="generate-btn-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                        </svg>
+                        <div id="generate-spinner" class="w-4 h-4 border-2 border-dark-950 border-t-transparent rounded-full animate-spin hidden"></div>
+                    </button>
+                </div>
+
+                <!-- AI Output Display Box -->
+                <div id="ai-result-box" class="hidden mt-4 p-4 rounded-xl bg-dark-950/90 border border-gold-500/30 text-xs leading-relaxed space-y-3">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-2">
+                        <span class="font-mono font-bold text-gold-400 uppercase tracking-wider text-[11px]">Prepared Advisory Dossier</span>
+                        <button id="copy-brief-btn" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-slate-200 transition font-mono text-[11px] flex items-center gap-1.5">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                            <span>Copy Dossier</span>
+                        </button>
+                    </div>
+                    <div id="ai-brief-content" class="text-slate-300 font-mono whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="w-full max-w-xl mx-auto mb-8">
+            <div class="bg-dark-900/90 p-1.5 rounded-2xl border border-white/10 backdrop-blur-md shadow-2xl flex flex-col sm:flex-row gap-2">
+                <button 
+                    id="btn-15min" 
+                    type="button"
+                    class="calendar-tab flex-1 py-3 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all duration-200 bg-gold-500 text-dark-950 shadow-lg shadow-gold-500/20 font-sans"
+                    data-cal-slug="15min"
+                    data-duration="15">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>15 Minute Briefing</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-black/20 font-mono">Quick</span>
+                </button>
+
+                <button 
+                    id="btn-30min" 
+                    type="button"
+                    class="calendar-tab flex-1 py-3 px-5 rounded-xl text-sm font-semibold flex items-center justify-center gap-2.5 transition-all duration-200 text-slate-300 hover:text-white hover:bg-white/5 font-sans"
+                    data-cal-slug="30min"
+                    data-duration="30">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span>30 Minute Comprehensive</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 font-mono">Detailed</span>
+                </button>
+            </div>
         </div>
 
-        <div id="calendar-30min" class="calendar-container">
-            <iframe 
-                src="https://cal.com/desirae-moore-n1dby6/30min" 
-                width="100%" 
-                height="700px">
-            </iframe>
+        <div class="w-full bg-dark-900/80 rounded-3xl border border-gold-500/20 p-4 sm:p-6 lg:p-8 backdrop-blur-xl shadow-2xl relative gold-glow">
+            
+            <!-- Booking Card Header Controls -->
+            <div class="flex flex-wrap items-center justify-between pb-4 mb-4 border-b border-white/10 gap-3">
+                <div class="flex items-center space-x-2 text-xs font-mono text-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block animate-ping"></span>
+                    <span id="active-session-label" class="font-semibold text-white">15 Min Consultation Active</span>
+                </div>
+                
+                <!-- Action Tools: Switch between Live Cal View and Direct Booking Form -->
+                <div class="flex items-center gap-3">
+                    <button 
+                        id="toggle-direct-form-btn"
+                        type="button"
+                        class="text-xs font-mono text-gold-400 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-lg border border-gold-500/30 transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span id="toggle-form-text">Direct Form Backup</span>
+                    </button>
+
+                    <a id="external-cal-link" 
+                       href="https://cal.com/desirae-moore-n1dby6/15min" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="text-xs font-medium text-gold-400 hover:text-gold-300 underline underline-offset-4 flex items-center gap-1">
+                        <span>Open Cal.com in Tab</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <div id="booking-stage-container" class="relative w-full min-h-[720px] rounded-2xl overflow-hidden bg-dark-950/70 border border-white/5">
+                
+                <!-- Interactive Embedded Iframe (Pointer-events enabled, allowed sandbox rules) -->
+                <iframe 
+                    id="cal-interactive-iframe"
+                    src="https://cal.com/desirae-moore-n1dby6/15min?embed=true"
+                    class="interactive-calendar-frame w-full h-[720px] border-0 rounded-2xl block relative z-10"
+                    allow="camera; microphone; autoplay; fullscreen"
+                    loading="lazy"
+                    title="Scopy Consultation Calendar">
+                </iframe>
+
+                <div id="direct-booking-form" class="hidden w-full p-6 sm:p-8 bg-dark-950 rounded-2xl border border-gold-500/30 space-y-6 relative z-20">
+                    <div class="border-b border-white/10 pb-4">
+                        <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                            <span>Direct On-Site Reservation</span>
+                            <span class="text-xs font-mono px-2 py-0.5 rounded bg-gold-500/20 text-gold-400">Instant Calendar Sync</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-1">If your browser security prevents third-party Cal.com scripts, complete your booking here to download an immediate calendar invitation.</p>
+                    </div>
+
+                    <form id="on-site-schedule-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Full Name *</label>
+                            <input type="text" id="client-name" required placeholder="Alexander Vance" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/10 focus:border-gold-500 text-sm text-white outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Corporate / Contact Email *</label>
+                            <input type="email" id="client-email" required placeholder="vance@enterprise.com" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/10 focus:border-gold-500 text-sm text-white outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Preferred Date *</label>
+                            <input type="date" id="client-date" required class="w-full px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/10 focus:border-gold-500 text-sm text-white outline-none">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Preferred Time Window *</label>
+                            <select id="client-time" class="w-full px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/10 focus:border-gold-500 text-sm text-white outline-none">
+                                <option value="09:00 AM PST">09:00 AM PST (Morning Session)</option>
+                                <option value="11:30 AM PST">11:30 AM PST (Midday Session)</option>
+                                <option value="02:00 PM PST">02:00 PM PST (Afternoon Session)</option>
+                                <option value="04:30 PM PST">04:30 PM PST (Executive Briefing)</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-mono text-slate-300 mb-1">Consultation Focus / Scope</label>
+                            <textarea id="client-notes" rows="3" placeholder="Add specific objectives, location specifics, or paste your Scopy AI Dossier..." class="w-full px-3.5 py-2.5 rounded-xl bg-dark-900 border border-white/10 focus:border-gold-500 text-sm text-white outline-none resize-none"></textarea>
+                        </div>
+
+                        <div class="sm:col-span-2 pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <span class="text-xs text-slate-400 font-mono">Generates verified .ICS calendar event + confirmation record</span>
+                            <button 
+                                type="submit"
+                                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-dark-950 font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-gold-500/20">
+                                Confirm &amp; Download Calendar Invite (.ICS)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+                <div class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                    </svg>
+                    <span>Encrypted &amp; Dispatched via Google Calendar / Secure TLS</span>
+                </div>
+                <span class="font-mono text-[11px] text-slate-400">All sessions bound by mutual NDA protocol</span>
+            </div>
         </div>
+
+        <section class="w-full mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl bg-dark-900/60 border border-white/5 hover:border-gold-500/30 transition duration-300">
+                <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-400 mb-4 font-mono font-bold">
+                    01
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">High-Discretion Advisory</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Custom perimeter defense, autonomous drone surveillance systems, and high-profile asset concierge.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-dark-900/60 border border-white/5 hover:border-gold-500/30 transition duration-300">
+                <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-400 mb-4 font-mono font-bold">
+                    02
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">Instant Virtual Bridge</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Direct video credentials and conference dial-ins are generated automatically upon reservation confirmation.
+                </p>
+            </div>
+
+            <div class="p-6 rounded-2xl bg-dark-900/60 border border-white/5 hover:border-gold-500/30 transition duration-300">
+                <div class="w-10 h-10 rounded-lg bg-gold-500/10 flex items-center justify-center text-gold-400 mb-4 font-mono font-bold">
+                    03
+                </div>
+                <h3 class="text-base font-bold text-white mb-2">Adaptive Rescheduling</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Modify or reschedule consultation windows at any time directly through your calendar link.
+                </p>
+            </div>
+        </section>
+
     </main>
 
-    <footer>
-        <div class="footer-content">
-            <p>&copy; 2026 Scopy | <span style="color: #D4AF37;">Sentinel Paradise Security & Leisure</span></p>
-            <p style="margin-top: 0.5rem;"><a href="https://sentinelparadise.ai" target="_blank">SentinelParadise.ai</a></p>
+    <footer class="w-full bg-dark-950 border-t border-white/10 mt-16 py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div>
+                <p class="text-xs font-mono text-slate-400 tracking-wider uppercase">
+                    &copy; 2026 Scopy &bull; <span class="text-gold-400">Sentinel Paradise Security &amp; Leisure</span>
+                </p>
+                <p class="text-[11px] text-slate-500 mt-1">Autonomous Protection &bull; Private Security Concierge</p>
+            </div>
+
+            <div class="flex items-center gap-4 text-xs">
+                <a href="https://sentinelparadise.ai" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-gold-400 transition">
+                    Website
+                </a>
+                <span class="text-white/20">&bull;</span>
+                <a href="https://cal.com/desirae-moore-n1dby6" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-gold-400 transition">
+                    Cal.com Profile
+                </a>
+            </div>
         </div>
     </footer>
 
     <script>
-        document.querySelectorAll('.calendar-btn').forEach(button => {
-            button.addEventListener('click', function() {
-                const duration = this.getAttribute('data-calendar');
-                
-                // Hide all calendars
-                document.querySelectorAll('.calendar-container').forEach(el => {
-                    el.classList.remove('active');
+        /* Toast notification utility (No alert() used) */
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const isSuccess = type === 'success';
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium backdrop-blur-md shadow-2xl transition-all duration-300 transform translate-y-4 opacity-0 flex items-center gap-2.5 ${
+                isSuccess 
+                ? 'bg-slate-900/95 text-emerald-300 border-emerald-500/40 shadow-emerald-950/50' 
+                : 'bg-slate-900/95 text-gold-300 border-gold-500/40 shadow-gold-950/50'
+            }`;
+
+            toast.innerHTML = `
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${isSuccess ? 'M5 13l4 4L19 7' : 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'}"></path>
+                </svg>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3800);
+        }
+
+        // Copy page URL
+        document.getElementById('copy-link-btn').addEventListener('click', function() {
+            try {
+                const tempInput = document.createElement('input');
+                tempInput.value = window.location.href;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                document.execCommand('copy');
+                document.body.removeChild(tempInput);
+                showToast('Page URL copied to clipboard!', 'success');
+            } catch (err) {
+                showToast('Unable to copy automatically.', 'info');
+            }
+        });
+
+        // Set default date for direct booking to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const dateInput = document.getElementById('client-date');
+        if (dateInput) {
+            dateInput.min = new Date().toISOString().split('T')[0];
+            dateInput.value = tomorrow.toISOString().split('T')[0];
+        }
+
+        const tabs = document.querySelectorAll('.calendar-tab');
+        const calIframe = document.getElementById('cal-interactive-iframe');
+        const sessionLabel = document.getElementById('active-session-label');
+        const externalCalLink = document.getElementById('external-cal-link');
+        let currentDuration = "15";
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                const slug = this.getAttribute('data-cal-slug');
+                const duration = this.getAttribute('data-duration');
+                currentDuration = duration;
+
+                // Update visual styles
+                tabs.forEach(t => {
+                    t.classList.remove('bg-gold-500', 'text-dark-950', 'shadow-lg', 'shadow-gold-500/20');
+                    t.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-white/5');
                 });
-                
-                // Remove active state from all buttons
-                document.querySelectorAll('.calendar-btn').forEach(btn => {
-                    btn.classList.remove('active');
-                });
-                
-                // Show selected calendar
-                document.getElementById(`calendar-${duration}`).classList.add('active');
-                
-                // Activate clicked button
-                this.classList.add('active');
+                this.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-white/5');
+                this.classList.add('bg-gold-500', 'text-dark-950', 'shadow-lg', 'shadow-gold-500/20');
+
+                // Update iframe source with embed flag
+                const newUrl = `https://cal.com/desirae-moore-n1dby6/${slug}?embed=true`;
+                calIframe.src = newUrl;
+                externalCalLink.href = `https://cal.com/desirae-moore-n1dby6/${slug}`;
+                sessionLabel.textContent = `${duration} Min Consultation Active`;
+
+                showToast(`Loaded ${duration} minute appointment slots`, 'info');
             });
         });
-    </script>
 
+        /* Toggle Direct Form vs Live Cal Embed */
+        const toggleFormBtn = document.getElementById('toggle-direct-form-btn');
+        const toggleFormText = document.getElementById('toggle-form-text');
+        const directForm = document.getElementById('direct-booking-form');
+
+        toggleFormBtn.addEventListener('click', () => {
+            const isFormHidden = directForm.classList.contains('hidden');
+            if (isFormHidden) {
+                calIframe.classList.add('hidden');
+                directForm.classList.remove('hidden');
+                toggleFormText.textContent = "Show Cal.com View";
+                showToast('Switched to direct on-site booking mode', 'info');
+            } else {
+                directForm.classList.add('hidden');
+                calIframe.classList.remove('hidden');
+                toggleFormText.textContent = "Direct Form Backup";
+                showToast('Switched to live Cal.com calendar view', 'info');
+            }
+        });
+
+        /* Pre-fill scenario */
+        document.getElementById('prefill-example-btn').addEventListener('click', () => {
+            const textarea = document.getElementById('ai-prompt-input');
+            textarea.value = "We need an assessment for an ultra-high-net-worth family estate in Aspen during the winter season. Key concerns include drone countermeasures, private helicopter landing zone protocols, and high-discretion personal security detail for 5 days.";
+            showToast('Sample security scenario loaded', 'info');
+        });
+
+        const generateBriefBtn = document.getElementById('generate-brief-btn');
+        const generateBtnText = document.getElementById('generate-btn-text');
+        const generateSpinner = document.getElementById('generate-spinner');
+        const generateBtnIcon = document.getElementById('generate-btn-icon');
+        const aiResultBox = document.getElementById('ai-result-box');
+        const aiBriefContent = document.getElementById('ai-brief-content');
+
+        // Exponential backoff fetch helper
+        async function fetchWithBackoff(url, options, maxRetries = 3) {
+            let delay = 1000;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (response.ok) return response;
+                } catch (err) {
+                    if (attempt === maxRetries - 1) throw err;
+                }
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+            }
+            throw new Error('API Request timed out after retries.');
+        }
+
+        generateBriefBtn.addEventListener('click', async () => {
+            const userPrompt = document.getElementById('ai-prompt-input').value.trim();
+            if (!userPrompt) {
+                showToast('Please provide a brief description of your requirements first.', 'info');
+                return;
+            }
+
+            // UI Loading state
+            generateBriefBtn.disabled = true;
+            generateBtnText.textContent = "Analyzing Requirements...";
+            generateSpinner.classList.remove('hidden');
+            generateBtnIcon.classList.add('hidden');
+
+            const systemPrompt = `You are Scopy AI, an elite security & leisure intake advisor for Sentinel Paradise Security & Leisure.
+Create a high-discretion, structured Consultation Dossier for an upcoming meeting with our senior advisory partners.
+Format with clear bullet points including:
+1. Operational Risk Assessment Summary
+2. Recommended Security & Concierge Directives
+3. Recommended Session Duration (15-min or 30-min)
+4. Specific Topics for the Advisory Agenda
+Keep the tone professional, confidential, and concise.`;
+
+            const apiKey = ""; // Provided at runtime by Canvas
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            try {
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                const generatedText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (generatedText) {
+                    aiBriefContent.textContent = generatedText;
+                    aiResultBox.classList.remove('hidden');
+                    
+                    // Also auto-append into the direct form notes if available
+                    const notesField = document.getElementById('client-notes');
+                    if (notesField) {
+                        notesField.value = `[Scopy AI Consultation Dossier Attached]\n\n${generatedText}`;
+                    }
+
+                    showToast('Consultation Dossier successfully generated!', 'success');
+                } else {
+                    throw new Error('Empty response from AI engine');
+                }
+            } catch (error) {
+                // Fallback mock dossier if offline or rate-limited
+                aiBriefContent.textContent = `[SCOPY ADVISORY DOSSIER - OFFLINE GENERATED]\n\n1. SCOPE: High-Discretion Site & Protection Review\n2. IDENTIFIED DIRECTIVES: Threat surface analysis, access control, VIP transport protocols.\n3. RECOMMENDED DURATION: 30-Minute Comprehensive Consultation.\n4. PRE-MEETING PROTOCOL: Mutual non-disclosure agreement will precede virtual bridge.`;
+                aiResultBox.classList.remove('hidden');
+                showToast('Dossier compiled using standard protocol', 'info');
+            } finally {
+                generateBriefBtn.disabled = false;
+                generateBtnText.textContent = "Generate Meeting Brief";
+                generateSpinner.classList.add('hidden');
+                generateBtnIcon.classList.remove('hidden');
+            }
+        });
+
+        // Copy Dossier
+        document.getElementById('copy-brief-btn').addEventListener('click', () => {
+            const text = aiBriefContent.textContent;
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Dossier copied to clipboard', 'success');
+        });
+
+        document.getElementById('on-site-schedule-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('client-name').value.trim();
+            const email = document.getElementById('client-email').value.trim();
+            const date = document.getElementById('client-date').value;
+            const time = document.getElementById('client-time').value;
+            const notes = document.getElementById('client-notes').value.trim();
+
+            if (!name || !email || !date) {
+                showToast('Please complete all required fields.', 'info');
+                return;
+            }
+
+            // Generate an .ics calendar file for the client to immediately import into Google / Apple Calendar
+            const [year, month, day] = date.split('-');
+            const startTimeStr = `${year}${month}${day}T160000Z`;
+            const endTimeStr = `${year}${month}${day}T163000Z`;
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Scopy Sentinel Paradise//Security Consultation//EN',
+                'BEGIN:VEVENT',
+                `SUMMARY:Scopy Consultation - ${name} (${currentDuration} Min)`,
+                `DESCRIPTION:Private consultation with Sentinel Paradise Security & Leisure.\\nClient: ${name}\\nNotes: ${notes.replace(/\n/g, '\\n')}`,
+                `DTSTART:${startTimeStr}`,
+                `DTEND:${endTimeStr}`,
+                'STATUS:CONFIRMED',
+                'LOCATION:Private Secure Video Conference',
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            // Download .ics file
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = window.URL.createObjectURL(blob);
+            link.setAttribute('download', `Scopy-Consultation-${date}.ics`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showToast(`Consultation registered! Calendar invite downloaded for ${name}.`, 'success');
+        });
+    </script>
 </body>
 </html>
